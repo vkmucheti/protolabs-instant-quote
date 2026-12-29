@@ -81,7 +81,9 @@ def test_returns_one_option_per_lead_time_in_catalogue_order(catalogue: Catalogu
     ("quantity", "discount_percent"),
     [(1, 0), (9, 0), (10, 10), (99, 10), (100, 20), (5000, 20)],
 )
-def test_quantity_discount_tiers(catalogue: Catalogue, quantity: int, discount_percent: int) -> None:
+def test_quantity_discount_tiers(
+    catalogue: Catalogue, quantity: int, discount_percent: int
+) -> None:
     quote = price_part(spec(quantity=quantity), catalogue, ORDER_DATE)
     standard = option(quote, "standard")
     parts = Decimal("12.80") * quantity
@@ -127,7 +129,9 @@ def test_material_cost_rounds_half_up_to_the_cent(catalogue: Catalogue) -> None:
 
 
 def test_unit_price_is_rounded_to_the_cent(catalogue: Catalogue) -> None:
-    standard = option(price_part(spec(dims=(10, 10, 10), quantity=3), catalogue, ORDER_DATE), "standard")
+    standard = option(
+        price_part(spec(dims=(10, 10, 10), quantity=3), catalogue, ORDER_DATE), "standard"
+    )
     # 3 × 8.12 + 50.00 = 74.36; 74.36 / 3 = 24.7866… -> 24.79
     assert standard.total == Decimal("74.36")
     assert standard.unit_price == Decimal("24.79")

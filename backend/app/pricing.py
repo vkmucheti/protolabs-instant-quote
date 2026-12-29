@@ -157,7 +157,9 @@ def price_part(spec: PartSpec, catalogue: Catalogue, order_date: date) -> Quote:
     base_items = [LineItem("parts", f"Parts ({quantity} × {per_part_cost})", parts_total)]
     if discount:
         base_items.append(
-            LineItem("quantity_discount", f"Quantity discount ({tier.discount_percent:g}%)", discount)
+            LineItem(
+                "quantity_discount", f"Quantity discount ({tier.discount_percent:g}%)", discount
+            )
         )
     base_items.append(LineItem("setup_fee", "Setup fee", machining.setup_fee))
     subtotal = sum((item.amount for item in base_items), Decimal(0))
