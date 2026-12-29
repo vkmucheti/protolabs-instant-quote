@@ -1,0 +1,125 @@
+<div class="layout">
+  <form class="card config" [formGroup]="form" (submit)="$event.preventDefault()" novalidate>
+    <h2>Your part</h2>
+
+    @switch (catalogue().status) {
+      @case ('loading') {
+        <p class="muted" role="status">Loading materials…</p>
+      }
+      @case ('error') {
+        <div class="alert" role="alert">
+          <span>We couldn't load the list of materials.</span>
+          <button type="button" (click)="loadCatalogue()">Try again</button>
+        </div>
+      }
+    }
+
+    @let materialError = errorFor('material');
+    <div class="field">
+      <label for="material">Material</label>
+      <select
+        id="material"
+        formControlName="material"
+        [attr.aria-invalid]="!!materialError"
+        [attr.aria-describedby]="materialError ? 'material-error' : null"
+      >
+        @if (catalogue(); as c) {
+          @if (c.status === 'ready') {
+            @for (material of c.catalogue.materials; track material.code) {
+              <option [value]="material.code">{{ material.name }}</option>
+            }
+          }
+        }
+      </select>
+      @if (materialError) {
+        <p class="error" id="material-error">{{ materialError }}</p>
+      }
+    </div>
+
+    <fieldset class="dimensions" formGroupName="dimensionsMm">
+      <legend>Size (mm)</legend>
+      @for (dim of dimensionFields; track dim) {
+        @let path = 'dimensionsMm.' + dim;
+        @let dimError = errorFor(path);
+        <div class="field">
+          <label [for]="dim">{{ dim | titlecase }}</label>
+          <input
+            [id]="dim"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [formControlName]="dim"
+            [attr.aria-invalid]="!!dimError"
+            [attr.aria-describedby]="dimError ? dim + '-error' : null"
+          />
+          @if (dimError) {
+            <p class="error" [id]="dim + '-error'">{{ dimError }}</p>
+          }
+        </div>
+      }
+    </fieldset>
+
+    @let quantityError = errorFor('quantity');
+    <div class="field quantity">
+      <label for="quantity">Quantity</label>
+      <input
+        id="quantity"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        formControlName="quantity"
+        [attr.aria-invalid]="!!quantityError"
+        [attr.aria-describedby]="quantityError ? 'quantity-error' : null"
+      />
+      @if (quantityError) {
+        <p class="error" id="quantity-error">{{ quantityError }}</p>
+      }
+    </div>
+  </form>
+
+  <section class="card result" aria-labelledby="price-title" [attr.aria-busy]="repricing()">
+    <div class="result-header">
+      <h2 id="price-title">Price</h2>
+      <span class="status" role="status" aria-live="polite">
+        @if (repricing()) {
+          Updating price…
+        }
+      </span>
+    </div>
+
+    @if (generalError(); as error) {
+      <div class="alert" role="alert">
+        <span>{{ error.message }}</span>
+        <button type="button" (click)="retryQuote()">Try again</button>
+      </div>
+    }
+
+    @if (quote(); as q) {
+      <div class="quote" [class.stale]="repricing()">
+        @if (q.priceBreak; as offer) {
+          <app-price-break-nudge
+            [priceBreak]="offer"
+            [currency]="q.currency"
+            (apply)="applyPriceBreak($event)"
+          />
+        }
+        <app-lead-time-options
+          [options]="q.options"
+          [currency]="q.currency"
+          [(selected)]="selectedLeadTime"
+        />
+        @if (selectedOption(); as option) {
+          <app-price-breakdown [quote]="q" [option]="option" />
+        }
+      </div>
+    } @else if (!repricing() && !generalError()) {
+      <p class="muted" data-testid="empty-state">
+        Enter your part's material, size and quantity to see prices.
+      </p>
+    } @else if (repricing()) {
+      <p class="muted">Calculating…</p>
+    }
+  </section>
+</div>
