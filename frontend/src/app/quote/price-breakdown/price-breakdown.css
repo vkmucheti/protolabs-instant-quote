@@ -1,0 +1,38 @@
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+.per-part {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  text-align: left;
+  font-weight: normal;
+}
+
+td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.total th,
+.total td {
+  font-weight: 700;
+  border-top: 2px solid var(--text);
+}

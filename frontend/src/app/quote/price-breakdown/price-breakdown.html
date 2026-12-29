@@ -1,0 +1,31 @@
+@let q = quote();
+@let currency = q.currency;
+<section class="breakdown" aria-labelledby="breakdown-title">
+  <h2 id="breakdown-title">{{ option().leadTime.name }} price breakdown</h2>
+  <p class="per-part">
+    Each part: {{ q.volumeCm3 | number: '1.0-3' }} cm³ of {{ q.material.name }} ({{
+      q.materialCostPerPart | currency: currency
+    }}) + machining ({{ q.machiningCostPerPart | currency: currency }}) =
+    {{ q.perPartCost | currency: currency }}
+  </p>
+  <table>
+    <tbody>
+      @for (item of option().lineItems; track item.code) {
+        <tr [attr.data-line]="item.code">
+          <th scope="row">{{ item.label }}</th>
+          <td>{{ item.amount | currency: currency }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr class="total">
+        <th scope="row">Total</th>
+        <td data-testid="breakdown-total">{{ option().total | currency: currency }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Price per part</th>
+        <td>{{ option().unitPrice | currency: currency }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</section>
